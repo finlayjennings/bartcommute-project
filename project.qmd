@@ -1,6 +1,6 @@
 ---
-title: yourpackagename
-author: Your Name Here
+title: bartcommute
+author: Finlay Jennings
 format: gfm
 output-file: README.md
 knitr:
@@ -44,7 +44,9 @@ on GitHub.
 #| label: setup
 #| include: false
 devtools::load_all()
-# Load the other packages you use here.
+usethis::use_package("httr2")
+usethis::use_package("lubridate")
+usethis::use_package("tibble")
 ```
 
 ## Overview
@@ -55,7 +57,7 @@ devtools::load_all()
 
 ```{r}
 #| eval: false
-# Your code here.
+
 ```
 
 ## Usage
@@ -64,7 +66,7 @@ devtools::load_all()
 
 ```{r}
 #| eval: false
-# Your code here.
+
 ```
 
 ## Analysis

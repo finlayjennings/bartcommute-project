@@ -1,9 +1,17 @@
-Package: yourpackagename
-Title: Your Title Here
+Package: bartcommute
+Title: Bart Commute Information
 Version: 0.1.0
 Authors@R: 
-    person("Your", "Name", , "you@berkeley.edu", role = c("aut", "cre"))
-Description: Your one-paragraph description here.
+    person("Finlay", "Jennings", ,"finlay_jennings@berkeley.edu", role = c("aut", "cre"))
+Description: My package, bartcommute, will answer the questions, "Which BART stations could you live near and still make a 9:00 am class on campus, and what would the commute cost you each week?" It includes two functions bart_stations() and bart_trip(). 
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1
+Imports:
+    httr2,
+    lubridate,
+    tibble
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
