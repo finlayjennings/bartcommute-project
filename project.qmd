@@ -49,13 +49,14 @@ data("commutes", package = "bartcommute")
 
 ## Overview
 
-This package, bartcommute, will answer the questions, "Which BART stations could you live near and still make a 9:00 am class on campus, and what would the commute cost you each week?" I have used the API from the BART website with all BART stop information.
+This package, bartcommute, will answer the questions, "Which BART stations could you live near and still make a 9:00 am class on campus, and what would the commute cost you each week?" I have used the API from the BART website with all BART stop information. This package also includes a ggplot showing the entire map of all bart stations, and the approximate time it would take to commute from the given station to the UC Berkeley BART station. The data also includes the amount of transfers required to make the trip, and what the total fare would be.
 
 ## Installation
 
 ```{r}
 #| eval: false
 
+install.packages("remotes")
 remotes::install_github("finlayjennings/bartcommute")
 ```
 
@@ -159,9 +160,29 @@ commutes |>
 
 ## Testing
 
-[Your answer here.]
+The first test for stations tests that bart_stations returns the correct columns, which are "abbr", "name", "city", "county", "lat", "lon". The next test makes sure that bart_stations returns a tibble with 50 rows. The last test ensures that the station coordinates (lat and lon) are numeric. 
+
+My first test for trip shows that bart_trip returns the correct columns and shape. The next test ensures that bart_trip follows basic trip rules, such as the trip and the fares are not equal to 0 and are numeric, the date is in the correct format of mdy_hm in LA timezone. Also, that all of the trips arrive before the deadline of 8:45 am. My next test makes sure that bart_trip handles trips with transfers = 0, and the next test makes sure it handles trips that have one or more transfers. The next test tests that bart_trip gives an error for invalid origins, as in station abbreviations that do not exist in the database. The final test ensures that bart_trip rejects trips from a station to itself, which would be an invalid trip.
 
 ```{r}
 #| eval: false
-# Your code here.
+
+# This code was recieved by running devtools::test()
+# ℹ Testing bartcommute
+# ✔ | F W  S  OK | Context
+# ✔ |          7 stations                                                                                                                       
+# ✔ |         11 | trip [2.0s]                                                                                                                    
+
+# ══ Results ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# Duration: 2.9 s
+
+# [ FAIL 0 | WARN 0 | SKIP 0 | PASS 18 ]
+
+# This code was recieved by running devtools::check()
+
+# ── R CMD check results ────────────────────────────────────────────────────────────────────────────────────────────────── bartcommute 0.1.0 ────
+# Duration: 22.7s
+
+# 0 errors ✔ | 0 warnings ✔ | 0 notes ✔
+
 ```

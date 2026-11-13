@@ -16,7 +16,7 @@
 #' @export
 
 bart_trip <- function(orig, dest = "DBRK", arrive_by = "8:45am",
-                      date = "11/18/2026", key = "MW9S-E7SL-26DU-VV8V") {
+                      date = "11/18/2026", key = BART_KEY) {
     if (!is.character(orig) || length(orig) != 1 || is.na(orig)) {
     stop("orig must be a single character string.", call. = FALSE)
   }

@@ -11,7 +11,7 @@
 #'
 #' @export
 
-bart_stations <- function(key = "MW9S-E7SL-26DU-VV8V") {
+bart_stations <- function(key = BART_KEY) {
 
   request <- httr2::request("https://api.bart.gov/api/stn.aspx") |>
     httr2::req_url_query(
