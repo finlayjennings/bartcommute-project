@@ -44,9 +44,7 @@ on GitHub.
 #| label: setup
 #| include: false
 devtools::load_all()
-usethis::use_package("httr2")
-usethis::use_package("lubridate")
-usethis::use_package("tibble")
+data("commutes", package = "bartcommute")
 ```
 
 ## Overview
@@ -71,10 +69,85 @@ usethis::use_package("tibble")
 
 ## Analysis
 
-[Your answer here.]
+Some of the stations that differ from standard BART pricing are the SFO and OAK stops, becuase BART upcharges for airport stations. Depsite these commutes being similar time lengths as other regular stops, they are much more expensive.
+I would live near the Ashby station, the North Berkeley Station, and the Rockridge station. Ashby and North Berkeley stations both have the shortest commute times to campus (2 minutes, zero transfers), and would be very convinient. Both of them have a fare of $2.55, so for one week (2.55 x 2 X 5) the total would be $25.5. I would also like to live near Rockridge becuase even though it is a bit farther from campus (12 minute commute with 1 transfer), the fare is still $2.55 per ride ($25.5 per week). Also, there are some of my favorite restaurants in that area and I like walking around over there. One limitation of this data is that we cannot see what the neighborhoods are like from just a map of the stops - maybe a closer station could be more convinient, but the roads may be busy, or the area does not have many residential buildings or homes, making it less enjoyable of a place to reside.
 
 ```{r}
-# Your code here.
+#| label: commute-map
+#| fig-width: 9
+#| fig-height: 7
+
+# Convert station coordinates into geographic points
+commutes_sf <- sf::st_as_sf(
+  commutes,
+  coords = c("lon", "lat"),
+  crs = 4326
+)
+
+# Map stations
+ggplot2::ggplot(commutes_sf) +
+  ggplot2::geom_sf(ggplot2::aes(color = minutes), size = 3) +
+  ggplot2::scale_color_viridis_c(
+    name = "Commute time\n(minutes)"
+  ) +
+  ggplot2::labs(
+    title = "BART Commute Times to Downtown Berkeley",
+    subtitle = "Trips arriving by 8:45 am on November 18, 2026",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  ggplot2::theme_minimal()
+
+
+#| label: stations-within-30
+
+# Stations with commute times of 30 minutes or less
+within_30 <- commutes[
+  commutes$minutes <= 30,
+  c("name", "city", "minutes", "fare", "transfers")]
+
+within_30 <- within_30[order(within_30$minutes), ]
+
+within_30
+
+#| label: weekly-cost
+
+commutes <- commutes |>
+  dplyr::mutate(
+    weekly_cost = fare * 2 * 5
+  )
+
+commutes |>
+  dplyr::select(name, minutes, fare, weekly_cost, transfers) |>
+  dplyr::arrange(weekly_cost)
+
+#| label: commute-cost-plot
+#| fig-width: 9
+#| fig-height: 6
+
+ggplot2::ggplot(
+  commutes,
+  ggplot2::aes(
+    x = minutes,
+    y = weekly_cost,
+    color = factor(transfers)
+  )
+) +
+  ggplot2::geom_point(size = 3) +
+  ggplot2::labs(
+    title = "BART Commute Time vs. Weekly Cost",
+    subtitle = "Round trips, five days per week",
+    x = "One-way commute time (minutes)",
+    y = "Weekly commuting cost (dollars)",
+    color = "Number of transfers"
+  ) +
+  ggplot2::theme_minimal()
+
+# Find the stations that break the pattern
+commutes |>
+  dplyr::select(name, minutes, fare, weekly_cost, transfers) |>
+  dplyr::arrange(weekly_cost) |>
+  print(n = Inf)
 ```
 
 ## Testing

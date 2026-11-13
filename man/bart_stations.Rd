@@ -2,19 +2,19 @@
 % Please edit documentation in R/stations.R
 \name{bart_stations}
 \alias{bart_stations}
-\title{Get information about BART stations}
+\title{Information about BART stations}
 \usage{
 bart_stations(key = "MW9S-E7SL-26DU-VV8V")
 }
 \arguments{
-\item{key}{Your BART API key.}
+\item{key}{BART API key}
 }
 \value{
 A data frame with each BART station's abbreviation,
-name, city, county, latitude, and longitude.
+name, city, county, latitude, and longitude
 }
 \description{
-Get information about BART stations
+Information about BART stations
 }
 \examples{
 bart_stations()

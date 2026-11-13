@@ -57,7 +57,12 @@ bart_trip <- function(orig, dest = "DBRK", arrive_by = "8:45am",
       tz = "America/Los_Angeles"
     ),
     minutes = as.numeric(trip[["@tripTime"]]),
-    fare = as.numeric(trip[["@clipper"]]),
+    fare = as.numeric(
+  Filter(
+    function(x) x[["@class"]] == "clipper",
+    trip$fares$fare
+  )[[1]][["@amount"]]
+),
     transfers = length(trip$leg) - 1
   )
 }

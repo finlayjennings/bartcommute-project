@@ -13,19 +13,19 @@ bart_trip(
 )
 }
 \arguments{
-\item{orig}{The abbreviation of the starting station.}
+\item{orig}{The abbreviation of the starting station}
 
-\item{dest}{The abbreviation of the destination station.}
+\item{dest}{The abbreviation of the destination station}
 
-\item{arrive_by}{The time the trip must arrive by.}
+\item{arrive_by}{The time the trip must arrive by}
 
-\item{date}{The date of the trip.}
+\item{date}{The date of the trip}
 
-\item{key}{Your BART API key.}
+\item{key}{BART API key}
 }
 \value{
 A data frame with the origin, destination, departure time,
-arrival time, trip duration, Clipper fare, and number of transfers.
+arrival time, trip duration, Clipper fare, and number of transfers
 }
 \description{
 Find a BART trip between two stations
