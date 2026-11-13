@@ -49,13 +49,14 @@ data("commutes", package = "bartcommute")
 
 ## Overview
 
-[Your answer here.]
+This package, bartcommute, will answer the questions, "Which BART stations could you live near and still make a 9:00 am class on campus, and what would the commute cost you each week?" I have used the API from the BART website with all BART stop information.
 
 ## Installation
 
 ```{r}
 #| eval: false
 
+remotes::install_github("finlayjennings/bartcommute")
 ```
 
 ## Usage
@@ -64,7 +65,12 @@ data("commutes", package = "bartcommute")
 
 ```{r}
 #| eval: false
+bart_stations()
 
+bart_trip("MLBR")
+
+data("commutes", package = "bartcommute")
+head(commutes)
 ```
 
 ## Analysis
@@ -83,7 +89,8 @@ commutes_sf <- sf::st_as_sf(
   coords = c("lon", "lat"),
   crs = 4326
 )
-
+#| label: fig-commute-map
+#| fig-cap: "BART station locations colored by commute time to Downtown Berkeley."
 # Map stations
 ggplot2::ggplot(commutes_sf) +
   ggplot2::geom_sf(ggplot2::aes(color = minutes), size = 3) +
