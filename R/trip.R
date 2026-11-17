@@ -16,7 +16,7 @@
 #' @export
 
 bart_trip <- function(orig, dest = "DBRK", arrive_by = "8:45am",
-                      date = "11/18/2026", key = BART_KEY) {
+                      date = "11/18/2026", key = Sys.getenv("BART_KEY")) {
     if (!is.character(orig) || length(orig) != 1 || is.na(orig)) {
     stop("orig must be a single character string.", call. = FALSE)
   }

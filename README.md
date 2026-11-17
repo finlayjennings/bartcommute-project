@@ -33,12 +33,14 @@ on GitHub.
 
 This package, bartcommute, will answer the questions, “Which BART
 stations could you live near and still make a 9:00 am class on campus,
-and what would the commute cost you each week?” I have used the API from
-the BART website with all BART stop information. This package also
-includes a ggplot showing the entire map of all bart stations, and the
-approximate time it would take to commute from the given station to the
-UC Berkeley BART station. The data also includes the amount of transfers
-required to make the trip, and what the total fare would be.
+and what would the commute cost you each week?” This package uses the
+BART API to retrieve information about BART stations and calculate trip
+information, including departure time, arrival time, commute duration,
+fare, and number of transfers. This package also includes visualizations
+showing the entire map of all bart stations, and the approximate time it
+would take to commute from the given station to the UC Berkeley BART
+station. The data also includes the amount of transfers required to make
+the trip, and what the total fare would be.
 
 ## Installation
 
@@ -49,15 +51,66 @@ remotes::install_github("finlayjennings/bartcommute")
 
 ## Usage
 
-\[Your answer here.\]
+The trips function returns a data frame with the origin, destination,
+departure time, arrival time, trip duration, Clipper fare, and number of
+transfers. The stations function returns a data frame with each BART
+station’s abbreviation, name, city, county, latitude, and longitude.
+With this information, users can see which stations are the most
+convinient and cost efficient when traveling to the UC Berkeley campus.
+It specifically helps users see which stations they could come from to
+arrive for a 9 am class, however the data is applicable to any arrival
+time because the data includes ride durations (i.e. 10 minutes for a
+ride). The `bart_stations()` function returns a tibble containing
+information about BART stations, including their abbreviations, names,
+cities, counties, and geographic coordinates. The `bart_trip()` function
+returns information about a trip between two BART stations, including
+the origin, destination, departure time, arrival time, trip duration,
+Clipper fare, and number of transfers. For example, `bart_trip("MLBR")`
+retrieves a trip from Millbrae to Downtown Berkeley. The `commutes`
+dataset contains the station and trip information used in the analysis.
 
 ``` r
 bart_stations()
 
+# A tibble: 50 × 6
+#   abbr  name                         city          county         lat   lon
+#   <chr> <chr>                        <chr>         <chr>        <dbl> <dbl>
+# 1 12TH  12th St./Oakland City Center Oakland       alameda       37.8 -122.
+# 2 16TH  16th St./Mission             San Francisco sanfrancisco  37.8 -122.
+# 3 19TH  19th St./Oakland             Oakland       alameda       37.8 -122.
+# 4 24TH  24th St./Mission             San Francisco sanfrancisco  37.8 -122.
+# 5 ANTC  Antioch                      Antioch       Contra Costa  38.0 -122.
+# 6 ASHB  Ashby                        Berkeley      alameda       37.9 -122.
+# 7 BALB  Balboa Park                  San Francisco sanfrancisco  37.7 -122.
+# 8 BAYF  Bay Fair                     San Leandro   alameda       37.7 -122.
+# 9 BERY  Berryessa/North San Jose     San Jose      Santa Clara   37.4 -122.
+#10 CAST  Castro Valley                Castro Valley alameda       37.7 -122.
+# ℹ 40 more rows
+# ℹ Use `print(n = ...)` to see more rows
+```
+
+``` r
 bart_trip("MLBR")
 
-data("commutes", package = "bartcommute")
+# A tibble: 1 × 7
+#  orig  dest  depart              arrive              minutes  fare transfers
+#  <chr> <chr> <dttm>              <dttm>                <dbl> <dbl>     <dbl>
+#1 MLBR  DBRK  2026-11-18 07:31:00 2026-11-18 08:31:00      60  6.95         0
+```
+
+``` r
 head(commutes)
+
+# A tibble: 6 × 13
+#  abbr  name                     city  county   lat   lon dest  depart               <chr> <chr>                    <chr> <chr>  <dbl> #<dbl> <chr> <dttm>             
+#1 12TH  12th St./Oakland City C… Oakl… alame…  37.8 -122. DBRK  2026-11-18 08:32:00
+#2 16TH  16th St./Mission         San … sanfr…  37.8 -122. DBRK  2026-11-18 08:13:00
+#3 19TH  19th St./Oakland         Oakl… alame…  37.8 -122. DBRK  2026-11-18 08:34:00
+#4 24TH  24th St./Mission         San … sanfr…  37.8 -122. DBRK  2026-11-18 08:11:00
+#5 ANTC  Antioch                  Anti… Contr…  38.0 -122. DBRK  2026-11-18 07:27:00
+#6 ASHB  Ashby                    Berk… alame…  37.9 -122. DBRK  2026-11-18 08:41:00
+# ℹ 5 more variables: arrive <dttm>, minutes <dbl>, fare <dbl>, transfers <dbl>,
+#   weekly_cost <dbl>
 ```
 
 ## Analysis
@@ -69,7 +122,7 @@ are much more expensive. I would live near the Ashby station, the North
 Berkeley Station, and the Rockridge station. Ashby and North Berkeley
 stations both have the shortest commute times to campus (2 minutes, zero
 transfers), and would be very convinient. Both of them have a fare of
-\$2.55, so for one week (2.55 x 2 X 5) the total would be \$25.5. I
+\$2.55, so for one week (2.55 x 2 x 5) the total would be \$25.5. I
 would also like to live near Rockridge becuase even though it is a bit
 farther from campus (12 minute commute with 1 transfer), the fare is
 still \$2.55 per ride (\$25.5 per week). Also, there are some of my
@@ -85,30 +138,33 @@ to reside.
 commutes_sf <- sf::st_as_sf(
   commutes,
   coords = c("lon", "lat"),
-  crs = 4326
-)
-#| label: fig-commute-map
-#| fig-cap: "BART station locations colored by commute time to Downtown Berkeley."
+  crs = 4326)
+```
+
+``` r
 # Map stations
 ggplot2::ggplot(commutes_sf) +
   ggplot2::geom_sf(ggplot2::aes(color = minutes), size = 3) +
   ggplot2::scale_color_viridis_c(
-    name = "Commute time\n(minutes)"
-  ) +
+    name = "Commute time\n(minutes)") +
   ggplot2::labs(
     title = "BART Commute Times to Downtown Berkeley",
     subtitle = "Trips arriving by 8:45 am on November 18, 2026",
     x = "Longitude",
-    y = "Latitude"
-  ) +
+    y = "Latitude") +
   ggplot2::theme_minimal()
 ```
 
-![](man/figures/README-commute-map-1.png)
+<div id="fig-commute-map">
+
+![](man/figures/README-fig-commute-map-1.png)
+
+Figure 1: BART station locations colored by commute time to Downtown
+Berkeley.
+
+</div>
 
 ``` r
-#| label: stations-within-30
-
 # Stations with commute times of 30 minutes or less
 within_30 <- commutes[
   commutes$minutes <= 30,
@@ -135,12 +191,9 @@ within_30
     # ℹ 14 more rows
 
 ``` r
-#| label: weekly-cost
-
 commutes <- commutes |>
   dplyr::mutate(
-    weekly_cost = fare * 2 * 5
-  )
+    weekly_cost = fare * 2 * 5)
 
 commutes |>
   dplyr::select(name, minutes, fare, weekly_cost, transfers) |>
@@ -163,30 +216,23 @@ commutes |>
     # ℹ 39 more rows
 
 ``` r
-#| label: commute-cost-plot
-#| fig-width: 9
-#| fig-height: 6
-
 ggplot2::ggplot(
   commutes,
   ggplot2::aes(
     x = minutes,
     y = weekly_cost,
-    color = factor(transfers)
-  )
-) +
+    color = factor(transfers))) +
   ggplot2::geom_point(size = 3) +
   ggplot2::labs(
     title = "BART Commute Time vs. Weekly Cost",
     subtitle = "Round trips, five days per week",
     x = "One-way commute time (minutes)",
     y = "Weekly commuting cost (dollars)",
-    color = "Number of transfers"
-  ) +
+    color = "Number of transfers") +
   ggplot2::theme_minimal()
 ```
 
-![](man/figures/README-commute-map-2.png)
+![](man/figures/README-commute-cost-plot-1.png)
 
 ``` r
 # Find the stations that break the pattern
@@ -270,21 +316,19 @@ The final test ensures that bart_trip rejects trips from a station to
 itself, which would be an invalid trip.
 
 ``` r
-# This code was recieved by running devtools::test()
-# ℹ Testing bartcommute
-# ✔ | F W  S  OK | Context
-# ✔ |          7 stations                                                                                                                       
-# ✔ |         11 | trip [2.0s]                                                                                                                    
+devtools::test()
 
-# ══ Results ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-# Duration: 2.9 s
+#ℹ Testing bartcommute
+#✔ | F W  S  OK | Context
+#✔ |          7 | stations                                                                                          
+#✔ |         11 | trip [2.2s]                                                                                       
+#
+#══ Results ════════════════════════════════════════════════════════════════════════════════════════════════════════
+#Duration: 3.0 s
 
-# [ FAIL 0 | WARN 0 | SKIP 0 | PASS 18 ]
+#[ FAIL 0 | WARN 0 | SKIP 0 | PASS 18 ]
+```
 
-# This code was recieved by running devtools::check()
-
-# ── R CMD check results ────────────────────────────────────────────────────────────────────────────────────────────────── bartcommute 0.1.0 ────
-# Duration: 22.7s
-
-# 0 errors ✔ | 0 warnings ✔ | 0 notes ✔
+``` r
+devtools::check()
 ```
