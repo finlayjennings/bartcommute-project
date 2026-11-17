@@ -57,7 +57,7 @@ This package, bartcommute, will answer the questions, "Which BART stations could
 #| eval: false
 
 install.packages("remotes")
-remotes::install_github("finlayjennings/bartcommute")
+remotes::install_github("berkeley-stat133-projects/Project5-finlay")
 ```
 
 ## Usage
@@ -198,11 +198,11 @@ ggplot2::ggplot(
     color = "Number of transfers") +
   ggplot2::theme_minimal()
 
-# Find the stations that break the pattern
+# find the stations that break pattern
 commutes |>
   dplyr::select(name, minutes, fare, weekly_cost, transfers) |>
   dplyr::arrange(weekly_cost) |>
-  print(n = Inf)
+  print(n = 49)
 ```
 
 ## Testing
